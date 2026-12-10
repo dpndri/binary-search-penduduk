@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binary Search Data Penduduk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Binary Search Data Penduduk</h1>
+    <p>Perbandingan versi iteratif dan rekursif, O(log n)</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Cari wilayah menurut jumlah penduduk</h2>
+      <p class="info">Unggah CSV dari BPS (bps.go.id) atau data.go.id.</p>
+      <label>File CSV <input type="file" id="file" accept=".csv,text/csv"></label>
+      <div class="baris" id="kolom" hidden>
+        <label>Kolom wilayah <select id="kolNama"></select></label>
+        <label>Kolom jumlah penduduk <select id="kolJumlah"></select></label>
+        <label>Kolom tahun <select id="kolTahun"></select></label>
+        <label>Tahun <select id="tahun"></select></label>
+      </div>
+      <p class="info" id="status">Belum ada data.</p>
+      <div class="baris">
+        <label>Jumlah penduduk dicari <input type="text" id="target" inputmode="numeric"></label>
+        <label>Metode
+          <select id="metodeCari">
+            <option value="iteratif">Iteratif</option>
+            <option value="rekursif">Rekursif</option>
+          </select>
+        </label>
+        <button id="cari" disabled>Cari</button>
+      </div>
+      <div id="hasilCari"></div>
+    </section>
+
+    <section>
+      <h2>2. Uji running time</h2>
+      <p class="info"><strong>Sintetis</strong>: 514 data BPS diperbanyak dengan baris buatan, ukuran maksimal 10.000. <strong>BPS</strong>: sampel acak dari CSV di bagian 1, ukuran maksimal sebanyak barisnya.</p>
+      <div class="baris">
+        <label>Sumber data
+          <select id="sumber">
+            <option value="sintetis">Sintetis</option>
+            <option value="bps">BPS (CSV bagian 1)</option>
+          </select>
+        </label>
+        <label class="lebar">Ukuran masukan (pisahkan dengan koma)
+          <input type="text" id="ukuran" value="1, 10, 20, 50, 100, 500, 1000, 2000, 5000, 10000">
+        </label>
+        <label>Metode
+          <select id="metodeUji">
+            <option value="keduanya">Keduanya</option>
+            <option value="iteratif">Iteratif</option>
+            <option value="rekursif">Rekursif</option>
+          </select>
+        </label>
+        <label>Skenario
+          <select id="skenario">
+            <option value="acak">Rata-rata (target acak)</option>
+            <option value="terbaik">Terbaik (elemen tengah)</option>
+            <option value="terburuk">Terburuk (target tidak ada)</option>
+          </select>
+        </label>
+        <button id="uji">Jalankan</button>
+      </div>
+      <p class="info" id="statusUji"></p>
+      <div class="gulir">
+        <table>
+          <thead><tr><th>n</th><th>Iteratif (ns)</th><th>Rekursif (ns)</th><th>Rata-rata langkah</th></tr></thead>
+          <tbody id="tabel"></tbody>
+        </table>
+      </div>
+      <div class="grafik"><canvas id="grafik"></canvas></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <script src="algoritma.js"></script>
+  <script src="data/sintetis-10000.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
