@@ -7,24 +7,36 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Binary Search Data Penduduk</h1>
-    <p>Perbandingan versi iteratif dan rekursif, O(log n)</p>
-  </header>
+  <header><div class="wadah kepala">
+  <div>
+  <h1><span class="matkul">Tugas Besar AKA (Analisis Kompleksitas Algoritma)</span>Binary Search Data Penduduk</h1>
+  <p>Perbandingan versi iteratif dan rekursif, O(log n)</p>
+  </div>
+  <ul class="anggota" aria-label="Anggota kelompok Tabah Sampai Akhir!">
+    <li class="kelas">Tabah Sampai Akhir! · IF-49-08</li>
+    <li><strong>Muhammad Irgie Dapiandri</strong> 103012500187</li>
+    <li><strong>Adrian Hermawan</strong> 103012500098</li>
+    <li><strong>Hairul Hakim</strong> 103012500073</li>
+  </ul>
+</div></header>
 
-  <main>
+  <main class="wadah">
     <section>
-      <h2>1. Cari wilayah menurut jumlah penduduk</h2>
+      <h2><span class="nomor">1</span>Cari wilayah menurut jumlah penduduk</h2>
       <p class="info">Unggah CSV dari BPS (bps.go.id) atau data.go.id.</p>
-      <label>File CSV <input type="file" id="file" accept=".csv,text/csv"></label>
+      <div class="unggah">
+        <input type="file" id="file" class="sembunyi" accept=".csv,text/csv">
+        <label for="file" class="tombol-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Pilih file CSV</label>
+        <span class="nama-file" id="namaFile">Belum ada file dipilih</span>
+        <span class="pil kosong" id="status">Belum ada data.</span>
+      </div>
       <div class="baris" id="kolom" hidden>
         <label>Kolom wilayah <select id="kolNama"></select></label>
         <label>Kolom jumlah penduduk <select id="kolJumlah"></select></label>
         <label>Kolom tahun <select id="kolTahun"></select></label>
         <label>Tahun <select id="tahun"></select></label>
       </div>
-      <p class="info" id="status">Belum ada data.</p>
-      <div class="baris">
+      <div class="grid-cari">
         <label>Jumlah penduduk dicari <input type="text" id="target" inputmode="numeric"></label>
         <label>Metode
           <select id="metodeCari">
@@ -38,17 +50,17 @@
     </section>
 
     <section>
-      <h2>2. Uji running time</h2>
+      <h2><span class="nomor">2</span>Uji running time</h2>
       <p class="info"><strong>Sintetis</strong>: 514 data BPS diperbanyak dengan baris buatan, ukuran maksimal 10.000. <strong>BPS</strong>: sampel acak dari CSV di bagian 1, ukuran maksimal sebanyak barisnya.</p>
-      <div class="baris">
+      <div class="grid-uji">
+        <label class="penuh">Ukuran masukan (pisahkan dengan koma)
+          <input type="text" id="ukuran" value="1, 10, 20, 50, 100, 500, 1000, 2000, 5000, 10000">
+        </label>
         <label>Sumber data
           <select id="sumber">
             <option value="sintetis">Sintetis</option>
             <option value="bps">BPS (CSV bagian 1)</option>
           </select>
-        </label>
-        <label class="lebar">Ukuran masukan (pisahkan dengan koma)
-          <input type="text" id="ukuran" value="1, 10, 20, 50, 100, 500, 1000, 2000, 5000, 10000">
         </label>
         <label>Metode
           <select id="metodeUji">
@@ -66,7 +78,7 @@
         </label>
         <button id="uji">Jalankan</button>
       </div>
-      <p class="info" id="statusUji"></p>
+      <p class="status" id="statusUji"></p>
       <div class="gulir">
         <table>
           <thead><tr><th>n</th><th>Iteratif (ns)</th><th>Rekursif (ns)</th><th>Rata-rata langkah</th></tr></thead>

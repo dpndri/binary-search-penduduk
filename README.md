@@ -3,7 +3,7 @@
 Tugas Besar Analisis Kompleksitas Algoritma: membandingkan Binary Search iteratif
 dan rekursif pada data jumlah penduduk per wilayah.
 
-Kelompok IF-49-08:
+Kelompok "Tabah Sampai Akhir!" (IF-49-08):
 - 103012500187 Muhammad Irgie Dapiandri
 - 103012500098 Adrian Hermawan
 - 103012500073 Hairul Hakim

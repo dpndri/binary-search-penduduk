@@ -45,6 +45,7 @@ function isiPilihan(select, daftar, terpilih) {
 
 $("file").addEventListener("change", async (e) => {
   const file = e.target.files[0];
+  $("namaFile").textContent = file ? file.name : "Belum ada file dipilih";
   if (!file) return;
   const semua = parseCsv(await file.text());
   if (semua.length < 2) { $("status").textContent = "CSV kosong atau tidak terbaca."; return; }
@@ -88,6 +89,7 @@ function susunData() {
   $("status").textContent = rekaman.length
     ? `${format(rekaman.length)} data, terurut dari ${format(nilai[0])} sampai ${format(nilai.at(-1))}.`
     : "Tidak ada angka yang terbaca. Periksa pilihan kolom.";
+  $("status").classList.toggle("kosong", !rekaman.length);
   $("cari").disabled = rekaman.length === 0;
   $("hasilCari").replaceChildren();
 }
@@ -97,16 +99,24 @@ $("kolTahun").addEventListener("change", isiTahun);
 
 // ---------- Pencarian ----------
 
+function buatElemen(tag, teks, kelas = "") {
+  const el = document.createElement(tag);
+  el.textContent = teks;
+  el.className = kelas;
+  return el;
+}
+
 function tampilkanRekaman(judul, daftar) {
-  const p = document.createElement("p");
-  p.textContent = judul;
-  const ul = document.createElement("ul");
-  for (const r of daftar) {
-    const li = document.createElement("li");
-    li.textContent = `${r.nama} (tahun ${r.tahun}): ${format(r.jumlah)}`;
-    ul.append(li);
-  }
-  $("hasilCari").replaceChildren(p, ul);
+  const kartu = daftar.map((r) => {
+    const kiri = buatElemen("div", "");
+    kiri.append(buatElemen("strong", r.nama), buatElemen("small", `Tahun ${r.tahun}`));
+    const angka = buatElemen("div", format(r.jumlah), "angka");
+    angka.append(buatElemen("small", "jiwa"));
+    const el = buatElemen("div", "", "hasil");
+    el.append(kiri, angka);
+    return el;
+  });
+  $("hasilCari").replaceChildren(buatElemen("p", judul, "judul-hasil"), ...kartu);
 }
 
 $("cari").addEventListener("click", () => {
