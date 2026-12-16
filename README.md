@@ -1,18 +1,41 @@
 # Binary Search Data Penduduk
 
-Tugas Besar Analisis Kompleksitas Algoritma: membandingkan Binary Search iteratif
-dan rekursif pada data jumlah penduduk per wilayah.
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-1572B6)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Chart.js](https://img.shields.io/badge/Chart.js-4-FF6384?logo=chartdotjs&logoColor=white)
 
-Kelompok "Tabah Sampai Akhir!" (IF-49-08):
-- Muhammad Irgie Dapiandri
-- Adrian Hermawan
-- Hairul Hakim
+Tugas Besar Analisis Kompleksitas Algoritma: aplikasi web yang membandingkan Binary Search iteratif dan rekursif pada data jumlah penduduk per wilayah.
 
-## Cara menjalankan
+## Fitur
+
+- Cari wilayah menurut jumlah penduduk dari CSV yang diunggah, dengan metode iteratif atau rekursif.
+- Uji running time kedua metode pada berbagai ukuran data.
+- Skenario rata-rata, terbaik, dan terburuk.
+- Hasil berupa tabel dan grafik.
+
+## Struktur File
+
+```text
+├── index.html        halaman aplikasi
+├── style.css         tampilan
+├── algoritma.js      Binary Search iteratif dan rekursif
+├── app.js            baca CSV, pencarian, uji waktu, grafik
+├── data/             data BPS dan data sintetis
+└── mockup/           rancangan tampilan
+```
+
+## Cara Menjalankan
+
+```bash
+git clone https://github.com/dpndri/binary-search-penduduk.git
+```
 
 Buka `index.html` di browser. Grafik memerlukan internet (Chart.js dari CDN).
 
-## Data
+<details>
+<summary><b>Data yang dipakai</b></summary>
+<br>
 
 - Pencarian: unggah CSV dari https://bps.go.id atau https://data.go.id.
   File harus memiliki kolom nama wilayah dan jumlah penduduk (kolom tahun opsional),
@@ -25,3 +48,13 @@ Buka `index.html` di browser. Grafik memerlukan internet (Chart.js dari CDN).
   dengan isi yang sama; ukuran n memakai n baris pertama, lalu diurutkan.
 - Uji running time: pilih data sintetis (sampai 10.000) atau BPS (sampel acak dari
   CSV yang diunggah, ukuran maksimal sebanyak barisnya).
+
+</details>
+
+## Tim
+
+Kelompok "Tabah Sampai Akhir!" (IF-49-08):
+
+- Muhammad Irgie Dapiandri ([@dpndri](https://github.com/dpndri))
+- Adrian Hermawan
+- Hairul Hakim
