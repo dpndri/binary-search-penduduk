@@ -75,7 +75,7 @@
           <select id="skenario">
             <option value="acak">Rata-rata (target acak)</option>
             <option value="terbaik">Terbaik (elemen tengah)</option>
-            <option value="terburuk">Terburuk (target tidak ada)</option>
+            <option value="terburuk">Terburuk (target lebih besar dari semua data)</option>
           </select>
         </label>
         <button id="uji">Jalankan</button>
@@ -88,7 +88,7 @@
         </table>
       </div>
       <div class="grafik"><canvas id="grafik"></canvas></div>
-      <p class="info" id="ketLangkah" hidden><strong>Jumlah langkah</strong>: garis putus-putus adalah rumus teori, titik adalah hasil hitung program. Titik yang menempel pada garis berarti hasilnya sesuai teori.</p>
+      <p class="info" id="ketLangkah" hidden><strong>Jumlah langkah</strong>: garis putus-putus adalah rumus teori, titik adalah hasil hitung program. Titik yang menempel pada garis berarti hasilnya sesuai teori. Grafik ini tidak bergantung pada pilihan skenario.</p>
       <div class="grafik"><canvas id="grafikLangkah"></canvas></div>
     </section>
   </main>
