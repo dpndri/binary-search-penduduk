@@ -21,7 +21,8 @@ Tugas Besar Analisis Kompleksitas Algoritma: aplikasi web yang membandingkan Bin
 ├── style.css         tampilan
 ├── algoritma.js      Binary Search iteratif dan rekursif
 ├── app.js            baca CSV, pencarian, uji waktu, grafik
-└── data/             data BPS dan data sintetis
+├── data/             data BPS dan data sintetis
+└── vendor/           Chart.js 4.6.3
 ```
 
 ## Cara Menjalankan
@@ -30,7 +31,7 @@ Tugas Besar Analisis Kompleksitas Algoritma: aplikasi web yang membandingkan Bin
 git clone https://github.com/dpndri/binary-search-penduduk.git
 ```
 
-Buka `index.html` di browser. Grafik memerlukan internet (Chart.js dari CDN).
+Buka `index.html` di browser. Grafik tetap tampil tanpa internet (Chart.js disimpan di `vendor/`).
 
 <details>
 <summary><b>Data yang dipakai</b></summary>

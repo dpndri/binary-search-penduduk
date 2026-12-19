@@ -224,7 +224,7 @@ const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 let grafik;
 function gambarGrafik(hasil) {
   if (typeof Chart === "undefined") {
-    $("statusUji").textContent += " Grafik tidak tampil: Chart.js gagal dimuat (perlu internet).";
+    $("statusUji").textContent += " Grafik tidak tampil: Chart.js gagal dimuat (folder vendor tidak ditemukan).";
     return;
   }
   grafik?.destroy();
