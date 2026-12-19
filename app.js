@@ -52,17 +52,23 @@ $("file").addEventListener("change", async (e) => {
   [header, ...barisCsv] = semua;
 
   const opsi = header.map((h, i) => [String(i), h || `Kolom ${i + 1}`]);
-  const tebak = (pola, cadangan) => {
-    const i = header.findIndex((h) => pola.test(h));
-    return String(i >= 0 ? i : cadangan);
+  // pola dicoba berurutan; kolom "kode" tidak dipakai sebagai nama atau jumlah
+  const cariKolom = (...pola) => {
+    for (const p of pola) {
+      const i = header.findIndex((h) => p.test(h) && !/kode/i.test(h));
+      if (i >= 0) return i;
+    }
+    return -1;
   };
-  isiPilihan($("kolNama"), opsi, tebak(/wilayah|provinsi|kabupaten|kecamatan|desa|nama/i, 0));
-  isiPilihan($("kolJumlah"), opsi, tebak(/penduduk|jumlah|total/i, 1));
-  isiPilihan($("kolTahun"), [["-1", "(tidak ada)"], ...opsi], tebak(/tahun/i, -1));
+  const iNama = cariKolom(/nama/i, /^(?!.*(penduduk|jumlah|total)).*(wilayah|provinsi|kabupaten|kecamatan|desa)/i);
+  const iJumlah = cariKolom(/penduduk|jumlah|total/i);
+  const iTahun = header.findIndex((h) => /tahun/i.test(h));
+  isiPilihan($("kolNama"), opsi, String(iNama >= 0 ? iNama : 0));
+  isiPilihan($("kolJumlah"), opsi, String(iJumlah >= 0 ? iJumlah : 1));
+  isiPilihan($("kolTahun"), [["-1", "(tidak ada)"], ...opsi], String(iTahun));
   isiTahun();
   // pilihan kolom hanya ditampilkan jika judul kolom tidak dikenali
-  const dikenali = [/wilayah|provinsi|kabupaten|kecamatan|desa|nama/i, /penduduk|jumlah|total/i]
-    .every((pola) => header.some((h) => pola.test(h)));
+  const dikenali = iNama >= 0 && iJumlah >= 0 && iNama !== iJumlah;
   $("kolom").hidden = dikenali && rekaman.length > 0;
 });
 
@@ -136,8 +142,13 @@ $("cari").addEventListener("click", () => {
     while (nilai[b + 1] === target) b++;
     tampilkanRekaman(`Ditemukan dalam ${langkah} langkah:`, rekaman.slice(a, b + 1));
   } else {
-    let p = 0;
-    while (p < nilai.length && nilai[p] < target) p++;
+    // lower bound: posisi pertama yang nilainya >= target, O(log n)
+    let p = 0, akhir = nilai.length;
+    while (p < akhir) {
+      const tengah = (p + akhir) >> 1;
+      if (nilai[tengah] < target) p = tengah + 1;
+      else akhir = tengah;
+    }
     tampilkanRekaman(`Tidak ditemukan (${langkah} langkah). Nilai terdekat:`,
       rekaman.slice(Math.max(0, p - 1), p + 1));
   }
@@ -231,15 +242,14 @@ $("uji").addEventListener("click", async () => {
   const teksUkuran = $("ukuran").value.replace(/\.(?=\d{3}(?!\d))/g, "");
   const ukuran = [...new Set(teksUkuran.split(/[,;\s]+/).filter(Boolean).map(Number))]
     .sort((a, b) => a - b);
-  if (!ukuran.length || ukuran.some((n) => !Number.isInteger(n) || n < 1 || n > DATA_SINTETIS.length)) {
-    $("statusUji").textContent = "Ukuran harus bilangan bulat 1 sampai 10000.";
+  const sumber = $("sumber").value;
+  if (sumber === "bps" && !nilai.length) {
+    $("statusUji").textContent = "Unggah CSV BPS di bagian 1 terlebih dahulu.";
     return;
   }
-  const sumber = $("sumber").value;
-  if (sumber === "bps" && ukuran.at(-1) > nilai.length) {
-    $("statusUji").textContent = nilai.length
-      ? `Data BPS yang dimuat hanya ${format(nilai.length)} baris. Kurangi ukuran masukan.`
-      : "Unggah CSV BPS di bagian 1 terlebih dahulu.";
+  const maks = sumber === "bps" ? nilai.length : DATA_SINTETIS.length;
+  if (!ukuran.length || ukuran.some((n) => !Number.isInteger(n) || n < 1 || n > maks)) {
+    $("statusUji").textContent = `Ukuran harus bilangan bulat 1 sampai ${format(maks)}.`;
     return;
   }
   const pilih = $("metodeUji").value;
@@ -247,36 +257,41 @@ $("uji").addEventListener("click", async () => {
   $("uji").disabled = true;
   $("tabel").replaceChildren();
 
-  // pemanasan agar JIT sudah mengompilasi kedua fungsi
-  const awal = buatData(1000);
-  const targetAwal = buatTarget(awal, "acak");
-  ukurSekali(binarySearchIteratif, awal, targetAwal);
-  ukurSekali(binarySearchRekursif, awal, targetAwal);
+  try {
+    // pemanasan agar JIT sudah mengompilasi kedua fungsi
+    const awal = buatData(1000);
+    const targetAwal = buatTarget(awal, "acak");
+    ukurSekali(binarySearchIteratif, awal, targetAwal);
+    ukurSekali(binarySearchRekursif, awal, targetAwal);
 
-  const hasil = [];
-  for (const n of ukuran) {
-    $("statusUji").textContent = `Mengukur n = ${format(n)}...`;
-    await new Promise((r) => setTimeout(r, 0));
-    const data = sumber === "bps" ? sampelData(n) : buatData(n);
-    const target = buatTarget(data, skenario);
-    const wi = [], wr = [];
-    for (let t = 0; t < PERCOBAAN; t++) {
-      if (pilih !== "rekursif") wi.push(ukurSekali(binarySearchIteratif, data, target));
-      if (pilih !== "iteratif") wr.push(ukurSekali(binarySearchRekursif, data, target));
+    const hasil = [];
+    for (const n of ukuran) {
+      $("statusUji").textContent = `Mengukur n = ${format(n)}...`;
+      await new Promise((r) => setTimeout(r, 0));
+      const data = sumber === "bps" ? sampelData(n) : buatData(n);
+      const target = buatTarget(data, skenario);
+      const wi = [], wr = [];
+      for (let t = 0; t < PERCOBAAN; t++) {
+        if (pilih !== "rekursif") wi.push(ukurSekali(binarySearchIteratif, data, target));
+        if (pilih !== "iteratif") wr.push(ukurSekali(binarySearchRekursif, data, target));
+      }
+      const h = {
+        n,
+        iteratif: wi.length ? median(wi) : null,
+        rekursif: wr.length ? median(wr) : null,
+        langkah: target.reduce((s, x) => s + hitungLangkah(data, x), 0) / target.length,
+      };
+      hasil.push(h);
+      const tr = $("tabel").insertRow();
+      for (const v of [h.n, h.iteratif, h.rekursif, h.langkah]) {
+        tr.insertCell().textContent = v === null ? "-" : format(v);
+      }
     }
-    const h = {
-      n,
-      iteratif: wi.length ? median(wi) : null,
-      rekursif: wr.length ? median(wr) : null,
-      langkah: target.reduce((s, x) => s + hitungLangkah(data, x), 0) / target.length,
-    };
-    hasil.push(h);
-    const tr = $("tabel").insertRow();
-    for (const v of [h.n, h.iteratif, h.rekursif, h.langkah]) {
-      tr.insertCell().textContent = v === null ? "-" : format(v);
-    }
+    $("statusUji").textContent = `Selesai, data ${sumber === "bps" ? "BPS" : "sintetis"}. Waktu = median ${PERCOBAAN} percobaan, masing-masing ${format(PENCARIAN)} pencarian.`;
+    gambarGrafik(hasil);
+  } catch (e) {
+    $("statusUji").textContent = `Uji gagal: ${e.message}`;
+  } finally {
+    $("uji").disabled = false;
   }
-  $("statusUji").textContent = `Selesai, data ${sumber === "bps" ? "BPS" : "sintetis"}. Waktu = median ${PERCOBAAN} percobaan, masing-masing ${format(PENCARIAN)} pencarian.`;
-  gambarGrafik(hasil);
-  $("uji").disabled = false;
 });
