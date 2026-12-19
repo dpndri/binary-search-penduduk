@@ -12,7 +12,7 @@ Tugas Besar Analisis Kompleksitas Algoritma: aplikasi web yang membandingkan Bin
 - Cari wilayah menurut jumlah penduduk dari CSV yang diunggah, dengan metode iteratif atau rekursif.
 - Uji running time kedua metode pada berbagai ukuran data.
 - Skenario rata-rata, terbaik, dan terburuk.
-- Hasil berupa tabel dan grafik.
+- Hasil berupa tabel, grafik running time, dan grafik jumlah langkah (teori dan terukur).
 
 ## Struktur File
 

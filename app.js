@@ -221,8 +221,46 @@ function ukurSekali(fungsi, data, target) {
 
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 
-let grafik;
-function gambarGrafik(hasil) {
+let grafik, grafikLangkah;
+
+// jumlah langkah terukur (titik) dibandingkan rumus teori (garis putus-putus)
+function gambarGrafikLangkah(hasil) {
+  if (typeof Chart === "undefined") return;
+  $("ketLangkah").hidden = false;
+  const titik = (f) => hasil.map((h) => ({ x: h.n, y: f(h) }));
+  const teori = (label, warna, f) => ({
+    label, data: titik((h) => f(h.n)), borderColor: warna, borderDash: [6, 4], pointRadius: 0,
+  });
+  const terukur = (label, warna, k) => ({
+    label, data: titik((h) => h[k]), borderColor: warna, backgroundColor: warna, pointRadius: 5, showLine: false,
+  });
+  grafikLangkah = new Chart($("grafikLangkah"), {
+    type: "line",
+    data: {
+      datasets: [
+        teori("Teori terburuk", "#dc2626", (n) => Math.floor(Math.log2(n)) + 1),
+        terukur("Terukur terburuk", "#dc2626", "langkahTerburuk"),
+        teori("Teori rata-rata", "#1d4ed8", (n) => ((n + 1) / n) * Math.log2(n + 1) - 1),
+        terukur("Terukur rata-rata", "#1d4ed8", "langkahRata"),
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      animation: false,
+      scales: {
+        x: {
+          type: "logarithmic",
+          min: hasil[0].n,
+          max: hasil.at(-1).n,
+          afterBuildTicks: (sumbu) => { sumbu.ticks = hasil.map((h) => ({ value: h.n })); },
+          ticks: { callback: (v) => format(v) },
+          title: { display: true, text: "Ukuran masukan (n), skala logaritmik" },
+        },
+        y: { beginAtZero: true, title: { display: true, text: "Jumlah langkah" } },
+      },
+    },
+  });
+}function gambarGrafik(hasil) {
   if (typeof Chart === "undefined") {
     $("statusUji").textContent += " Grafik tidak tampil: Chart.js gagal dimuat (folder vendor tidak ditemukan).";
     return;
@@ -264,6 +302,8 @@ $("uji").addEventListener("click", async () => {
   // hasil uji sebelumnya dibuang, agar tidak tertukar dengan masukan yang baru
   $("tabel").replaceChildren();
   grafik?.destroy();
+  grafikLangkah?.destroy();
+  $("ketLangkah").hidden = true;
   if (sumber === "bps" && !nilai.length) {
     $("statusUji").textContent = "Unggah CSV BPS di bagian 1 terlebih dahulu.";
     return;
@@ -300,6 +340,9 @@ $("uji").addEventListener("click", async () => {
         iteratif: wi.length ? median(wi) : null,
         rekursif: wr.length ? median(wr) : null,
         langkah: target.reduce((s, x) => s + hitungLangkah(data, x), 0) / target.length,
+        // tidak bergantung pada skenario: setiap elemen dicari sekali, dan satu target di luar data
+        langkahRata: data.reduce((s, x) => s + hitungLangkah(data, x), 0) / n,
+        langkahTerburuk: hitungLangkah(data, data[n - 1] + 1),
       };
       hasil.push(h);
       const tr = $("tabel").insertRow();
@@ -309,6 +352,7 @@ $("uji").addEventListener("click", async () => {
     }
     $("statusUji").textContent = `Selesai, data ${sumber === "bps" ? "BPS" : "sintetis"}. Waktu = median ${PERCOBAAN} percobaan, masing-masing ${format(PENCARIAN)} pencarian.`;
     gambarGrafik(hasil);
+    gambarGrafikLangkah(hasil);
   } catch (e) {
     $("statusUji").textContent = `Uji gagal: ${e.message}`;
   } finally {
