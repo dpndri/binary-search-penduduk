@@ -21,8 +21,7 @@ Tugas Besar Analisis Kompleksitas Algoritma: aplikasi web yang membandingkan Bin
 ├── style.css         tampilan
 ├── algoritma.js      Binary Search iteratif dan rekursif
 ├── app.js            baca CSV, pencarian, uji waktu, grafik
-├── data/             data BPS dan data sintetis
-└── mockup/           rancangan tampilan
+└── data/             data BPS dan data sintetis
 ```
 
 ## Cara Menjalankan
