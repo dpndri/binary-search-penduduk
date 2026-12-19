@@ -69,7 +69,7 @@ $("file").addEventListener("change", async (e) => {
     }
     return -1;
   };
-  const iNama = cariKolom(/nama/i, /^(?!.*(penduduk|jumlah|total)).*(wilayah|provinsi|kabupaten|kecamatan|desa)/i);
+  const iNama = cariKolom(/nama.*(kab|kota|kec|desa|kelurahan)/i, /nama/i, /^(?!.*(penduduk|jumlah|total)).*(wilayah|provinsi|kabupaten|kecamatan|desa)/i);
   // judul "penduduk" diutamakan; rincian (laki-laki, kepadatan, dll.) dilewati dulu
   const bukanRincian = "^(?!.*(laki|perempuan|kepadatan|laju|pertumbuhan|persentase|rasio|distribusi|rumah tangga))";
   const iJumlah = cariKolom(
@@ -77,7 +77,7 @@ $("file").addEventListener("change", async (e) => {
     new RegExp(`${bukanRincian}.*(jumlah|total)`, "i"),
     /penduduk|jumlah|total/i,
   );
-  const iTahun = header.findIndex((h) => /tahun/i.test(h));
+  const iTahun = header.findIndex((h) => /tahun/i.test(h) && !/penduduk|jumlah|total/i.test(h));
   isiPilihan($("kolNama"), opsi, String(iNama >= 0 ? iNama : 0));
   isiPilihan($("kolJumlah"), opsi, String(iJumlah >= 0 ? iJumlah : 1));
   isiPilihan($("kolTahun"), [["-1", "(tidak ada)"], ...opsi], String(iTahun));
@@ -261,6 +261,9 @@ $("uji").addEventListener("click", async () => {
   const ukuran = [...new Set(teksUkuran.split(/[,;\s]+/).filter(Boolean).map(Number))]
     .sort((a, b) => a - b);
   const sumber = $("sumber").value;
+  // hasil uji sebelumnya dibuang, agar tidak tertukar dengan masukan yang baru
+  $("tabel").replaceChildren();
+  grafik?.destroy();
   if (sumber === "bps" && !nilai.length) {
     $("statusUji").textContent = "Unggah CSV BPS di bagian 1 terlebih dahulu.";
     return;
@@ -273,7 +276,6 @@ $("uji").addEventListener("click", async () => {
   const pilih = $("metodeUji").value;
   const skenario = $("skenario").value;
   $("uji").disabled = true;
-  $("tabel").replaceChildren();
 
   try {
     // pemanasan agar JIT sudah mengompilasi kedua fungsi
