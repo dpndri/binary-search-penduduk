@@ -54,6 +54,7 @@ $("file").addEventListener("change", async (e) => {
     barisCsv = [];
     susunData();
     $("kolom").hidden = true;
+    $("pilihTahun").hidden = true;
     $("status").textContent = "CSV kosong atau tidak terbaca.";
     return;
   }
@@ -91,6 +92,8 @@ function isiTahun() {
   const k = Number($("kolTahun").value);
   const daftar = k < 0 ? [] : [...new Set(barisCsv.map((b) => b[k]).filter(Boolean))].sort();
   isiPilihan($("tahun"), [["", "Semua"], ...daftar.map((t) => [t, t])], "");
+  // filter tahun tampil hanya jika data memuat lebih dari satu tahun
+  $("pilihTahun").hidden = daftar.length < 2;
   susunData();
 }
 
