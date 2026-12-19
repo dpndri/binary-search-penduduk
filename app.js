@@ -48,7 +48,15 @@ $("file").addEventListener("change", async (e) => {
   $("namaFile").textContent = file ? file.name : "Belum ada file dipilih";
   if (!file) return;
   const semua = parseCsv(await file.text());
-  if (semua.length < 2) { $("status").textContent = "CSV kosong atau tidak terbaca."; return; }
+  if (semua.length < 2) {
+    // data lama dibuang, agar tidak ikut dicari atau diuji
+    header = [];
+    barisCsv = [];
+    susunData();
+    $("kolom").hidden = true;
+    $("status").textContent = "CSV kosong atau tidak terbaca.";
+    return;
+  }
   [header, ...barisCsv] = semua;
 
   const opsi = header.map((h, i) => [String(i), h || `Kolom ${i + 1}`]);
@@ -61,14 +69,21 @@ $("file").addEventListener("change", async (e) => {
     return -1;
   };
   const iNama = cariKolom(/nama/i, /^(?!.*(penduduk|jumlah|total)).*(wilayah|provinsi|kabupaten|kecamatan|desa)/i);
-  const iJumlah = cariKolom(/penduduk|jumlah|total/i);
+  // judul "penduduk" diutamakan; rincian (laki-laki, kepadatan, dll.) dilewati dulu
+  const bukanRincian = "^(?!.*(laki|perempuan|kepadatan|laju|pertumbuhan|persentase|rasio|distribusi|rumah tangga))";
+  const iJumlah = cariKolom(
+    new RegExp(`${bukanRincian}.*penduduk`, "i"),
+    new RegExp(`${bukanRincian}.*(jumlah|total)`, "i"),
+    /penduduk|jumlah|total/i,
+  );
   const iTahun = header.findIndex((h) => /tahun/i.test(h));
   isiPilihan($("kolNama"), opsi, String(iNama >= 0 ? iNama : 0));
   isiPilihan($("kolJumlah"), opsi, String(iJumlah >= 0 ? iJumlah : 1));
   isiPilihan($("kolTahun"), [["-1", "(tidak ada)"], ...opsi], String(iTahun));
   isiTahun();
-  // pilihan kolom hanya ditampilkan jika judul kolom tidak dikenali
-  const dikenali = iNama >= 0 && iJumlah >= 0 && iNama !== iJumlah;
+  // pilihan kolom hanya ditampilkan jika judul kolom tidak dikenali atau calonnya lebih dari satu
+  const calonJumlah = header.filter((h) => /penduduk|jumlah|total/i.test(h) && !/kode/i.test(h));
+  const dikenali = iNama >= 0 && iJumlah >= 0 && iNama !== iJumlah && calonJumlah.length === 1;
   $("kolom").hidden = dikenali && rekaman.length > 0;
 });
 
