@@ -260,7 +260,9 @@ function gambarGrafikLangkah(hasil) {
       },
     },
   });
-}function gambarGrafik(hasil) {
+}
+
+function gambarGrafik(hasil) {
   if (typeof Chart === "undefined") {
     $("statusUji").textContent += " Grafik tidak tampil: Chart.js gagal dimuat (folder vendor tidak ditemukan).";
     return;
